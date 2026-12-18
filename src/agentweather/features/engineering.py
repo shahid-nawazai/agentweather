@@ -13,14 +13,57 @@ METRIC_COLUMNS = [
     "uv_index",
 ]
 
+TIMESTAMP_ALIASES = (
+    "event_time",
+    "timestamp",
+    "time",
+    "datetime",
+    "observed_at",
+    "fetched_at",
+    "date",
+)
 
-def build_features(df: pd.DataFrame, timezone: str = "Asia/Karachi") -> pd.DataFrame:
+CITY_ALIASES = ("city", "city_name", "location")
+
+
+def _normalize_schema(df: pd.DataFrame, default_city: str = "Islamabad") -> pd.DataFrame:
+    out = df.copy()
+
+    if "event_time" not in out.columns:
+        for col in TIMESTAMP_ALIASES:
+            if col in out.columns:
+                out["event_time"] = out[col]
+                break
+        else:
+            raise KeyError(
+                f"Missing timestamp column; expected one of {TIMESTAMP_ALIASES}, got {list(out.columns)}"
+            )
+
+    if "city" not in out.columns:
+        for col in CITY_ALIASES:
+            if col in out.columns:
+                out["city"] = out[col]
+                break
+        else:
+            out["city"] = default_city
+
+    return out
+
+
+def build_features(
+    df: pd.DataFrame,
+    timezone: str = "Asia/Karachi",
+    default_city: str = "Islamabad",
+) -> pd.DataFrame:
     if df.empty:
         return df.copy()
 
-    out = df.copy()
-    out["event_time"] = pd.to_datetime(out["event_time"], utc=True)
-    out = out.sort_values(["city", "event_time"]).drop_duplicates(
+    out = _normalize_schema(df, default_city=default_city)
+    out["event_time"] = pd.to_datetime(out["event_time"], utc=True, errors="coerce")
+    out = out.dropna(subset=["event_time"])
+
+    sort_cols = ["city", "source", "event_time"] if "source" in out.columns else ["city", "event_time"]
+    out = out.sort_values(sort_cols).drop_duplicates(
         subset=["city", "event_time"], keep="last"
     )
 
@@ -34,7 +77,7 @@ def build_features(df: pd.DataFrame, timezone: str = "Asia/Karachi") -> pd.DataF
     out["local_dow_cos"] = np.cos(2.0 * np.pi * dow_local / 7.0)
 
     if "wind_dir_deg" in out.columns:
-        wind_rad = np.deg2rad(out["wind_dir_deg"].astype(float))
+        wind_rad = np.deg2rad(pd.to_numeric(out["wind_dir_deg"], errors="coerce"))
         out["wind_dir_sin"] = np.sin(wind_rad)
         out["wind_dir_cos"] = np.cos(wind_rad)
     else:
@@ -44,7 +87,7 @@ def build_features(df: pd.DataFrame, timezone: str = "Asia/Karachi") -> pd.DataF
     for col in METRIC_COLUMNS:
         if col not in out.columns:
             out[col] = np.nan
-        series = out[col].astype(float)
+        series = pd.to_numeric(out[col], errors="coerce")
         imputed_col = f"{col}_imputed"
         if imputed_col not in out.columns:
             out[imputed_col] = series.isna().astype(int)

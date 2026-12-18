@@ -3,6 +3,7 @@
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import yaml
@@ -11,9 +12,37 @@ from dotenv import load_dotenv
 from agentweather.features import FeatureStoreClient, HopsworksConfig, build_features
 
 
-def load_settings() -> dict:
-    with Path("config/settings.yaml").open("r", encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+def load_settings() -> dict[str, Any]:
+    settings_path = Path("config/settings.yaml")
+    if not settings_path.exists():
+        return {}
+    with settings_path.open("r", encoding="utf-8") as handle:
+        data = yaml.safe_load(handle)
+    return data if isinstance(data, dict) else {}
+
+
+def resolve_timezone(settings: dict[str, Any]) -> str:
+    city_cfg = settings.get("city")
+    if isinstance(city_cfg, dict):
+        tz = city_cfg.get("timezone")
+        if isinstance(tz, str) and tz.strip():
+            return tz.strip()
+
+    tz_top = settings.get("timezone")
+    if isinstance(tz_top, str) and tz_top.strip():
+        return tz_top.strip()
+
+    project_cfg = settings.get("project")
+    if isinstance(project_cfg, dict):
+        tz_proj = project_cfg.get("timezone")
+        if isinstance(tz_proj, str) and tz_proj.strip():
+            return tz_proj.strip()
+
+    print(
+        "Warning: could not find city.timezone in config/settings.yaml; defaulting to Asia/Karachi.",
+        file=sys.stderr,
+    )
+    return "Asia/Karachi"
 
 
 def main() -> int:
@@ -37,7 +66,7 @@ def main() -> int:
 
     load_dotenv()
     settings = load_settings()
-    tz = settings["city"]["timezone"]
+    tz = resolve_timezone(settings)
 
     input_path = Path(args.input)
     if not input_path.exists():
