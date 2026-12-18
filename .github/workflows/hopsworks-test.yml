@@ -23,7 +23,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
           pip install hopsworks==5.2.5 joblib scikit-learn langgraph pyarrow pandas requests pyyaml python-dotenv
-          pip install deltalake || pip install "hopsworks[deltalake]==5.2.5" || true
+          pip install hops-deltalake || pip install deltalake
           python -c "import deltalake; print(deltalake.__version__)"
 
       - name: Run live backfill (no dry-run)
