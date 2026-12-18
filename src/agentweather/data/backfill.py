@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+from agentweather.config import SETTINGS
+from agentweather.data.impute import impute
 from agentweather.features.engineering import METRIC_COLUMNS, build_features
 
 ARCHIVE_WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"
@@ -52,7 +54,7 @@ def _fetch_open_meteo_aq(
         "longitude": lon,
         "start_date": start_date,
         "end_date": end_date,
-        "hourly": "pm2_5,uv_index",
+        "hourly": "us_aqi,pm2_5,uv_index",
         "timezone": "UTC",
     }
     resp = requests.get(ARCHIVE_AQ_URL, params=params, timeout=60)
@@ -65,6 +67,7 @@ def _fetch_open_meteo_aq(
     return pd.DataFrame(
         {
             "event_time": pd.to_datetime(times, utc=True),
+            "aqi": pd.to_numeric(pd.Series(hourly.get("us_aqi", [])), errors="coerce"),
             "pm2_5": pd.to_numeric(pd.Series(hourly.get("pm2_5", [])), errors="coerce"),
             "uv_index": pd.to_numeric(pd.Series(hourly.get("uv_index", [])), errors="coerce"),
         }
@@ -109,15 +112,27 @@ def build_24h_targets(
     df = features_df.copy()
     df["event_time"] = pd.to_datetime(df["event_time"], utc=True)
     df = df.sort_values(["city", "event_time"]).drop_duplicates(subset=["city", "event_time"], keep="last")
+    if "wind_dir_deg" in df.columns:
+        direction_radians = np.deg2rad(pd.to_numeric(df["wind_dir_deg"], errors="coerce"))
+        df["wind_dir_sin"] = np.sin(direction_radians)
+        df["wind_dir_cos"] = np.cos(direction_radians)
 
     max_time = df["event_time"].max()
     cutoff_time = max_time - pd.Timedelta(hours=forecast_holdback_hours)
 
     lookup = df[["city", "event_time"] + [c for c in METRIC_COLUMNS if c in df.columns]].copy()
+    direction_columns = [c for c in ("wind_dir_sin", "wind_dir_cos") if c in df.columns]
+    if direction_columns:
+        lookup = lookup.merge(
+            df[["city", "event_time", *direction_columns]],
+            on=["city", "event_time"],
+            how="left",
+        )
     lookup["target_time"] = lookup["event_time"]
     lookup = lookup.drop(columns=["event_time"])
 
     rename_map = {col: f"{col}_t24" for col in METRIC_COLUMNS if col in lookup.columns}
+    rename_map.update({col: f"{col}_t24" for col in direction_columns})
     lookup = lookup.rename(columns=rename_map)
 
     df["target_time"] = df["event_time"] + pd.Timedelta(hours=24)
@@ -153,6 +168,19 @@ def run_backfill(
         start_date=start_date,
         end_date=end_date,
     )
+    if not raw_hist.empty:
+        raw_hist["precip_mm"] = raw_hist["rain_mm"]
+        impute_settings = SETTINGS.get("impute", {})
+        raw_hist = raw_hist.set_index("event_time")
+        raw_hist, _ = impute(
+            raw_hist,
+            max_interpolate=int(impute_settings.get("max_interpolate_hours", 3)),
+            max_seasonal=int(impute_settings.get("max_seasonal_hours", 24)),
+        )
+        raw_hist["city"] = raw_hist["city"].ffill().bfill().fillna(city)
+        raw_hist["source"] = raw_hist["source"].ffill().bfill().fillna("open_meteo_archive")
+        raw_hist["rain_mm"] = raw_hist["precip_mm"]
+        raw_hist = raw_hist.reset_index().rename(columns={"time": "event_time"})
     feats = build_features(raw_hist, timezone=timezone_name, default_city=city)
     dataset = build_24h_targets(feats, rain_threshold_mm=0.1, forecast_holdback_hours=24)
     return feats, dataset

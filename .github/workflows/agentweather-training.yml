@@ -1,0 +1,46 @@
+name: AgentWeather Daily Training
+
+"on":
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Historical archive start date (YYYY-MM-DD)"
+        required: true
+        default: "2022-08-01"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    env:
+      HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_LOGS_ENABLED: "true"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[models,test]"
+
+      - name: Backfill, evaluate, and register improved models
+        env:
+          START_DATE: ${{ github.event.inputs.start_date || '2022-08-01' }}
+        run: python scripts/run_pipeline.py --mode daily --start-date "$START_DATE"
+
+      - name: Update system report
+        if: always()
+        run: python scripts/generate_report.py

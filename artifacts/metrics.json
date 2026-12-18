@@ -1,65 +1,843 @@
 {
   "gap_hours": 24,
-  "feature_count": 55,
+  "feature_count": 58,
   "splits": {
-    "train_rows": 26863,
-    "val_rows": 5734,
-    "test_rows": 5733,
-    "train_end": "2025-08-24 06:00:00+00:00",
-    "val_start": "2025-08-25 06:00:00+00:00",
-    "val_end": "2026-04-21 03:00:00+00:00",
-    "test_start": "2026-04-22 03:00:00+00:00"
+    "train_rows": 3007,
+    "val_rows": 622,
+    "test_rows": 621,
+    "train_end": "2026-10-24 06:00:00+00:00",
+    "val_start": "2026-10-25 06:00:00+00:00",
+    "val_end": "2026-11-20 03:00:00+00:00",
+    "test_start": "2026-11-21 03:00:00+00:00"
   },
   "regression": {
+    "aqi_t24": {
+      "model_family": "ridge",
+      "val_mae": 16.07637992014628,
+      "val_rmse": 20.298041267645438,
+      "val_r2": -0.4108550056223561,
+      "test_mae": 18.98341870743785,
+      "test_rmse": 22.252571106277642,
+      "test_r2": 0.16802895773398152,
+      "naive_val": {
+        "mae": 15.39871382636656,
+        "rmse": 20.031245689135783,
+        "r2": -0.37401045257737775
+      },
+      "naive_test": {
+        "mae": 15.933977455716587,
+        "rmse": 22.503927014610248,
+        "r2": 0.1491275995407756
+      },
+      "champion_family": "existing",
+      "champion_val_rmse": 13.734134781766953,
+      "promoted": false,
+      "feature_importance": [
+        {
+          "feature": "humidity_pct_roll_mean_24h",
+          "importance": 2.5342166221241214
+        },
+        {
+          "feature": "aqi",
+          "importance": 2.2904890926656463
+        },
+        {
+          "feature": "pm2_5_roll_mean_24h",
+          "importance": 1.892018265124187
+        },
+        {
+          "feature": "pm2_5",
+          "importance": 1.354146226789253
+        },
+        {
+          "feature": "aqi_diff_24h",
+          "importance": 1.2204248500847672
+        },
+        {
+          "feature": "temperature_c_roll_mean_6h",
+          "importance": 1.1711047727545072
+        },
+        {
+          "feature": "humidity_pct_lag_24h",
+          "importance": 1.082479864057549
+        },
+        {
+          "feature": "humidity_pct_roll_mean_6h",
+          "importance": 0.7737641702119724
+        },
+        {
+          "feature": "aqi_roll_mean_6h",
+          "importance": 0.6146187967558087
+        },
+        {
+          "feature": "pm2_5_diff_24h",
+          "importance": 0.5554766307028061
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 16.460137944252974,
+          "rmse": 20.776267605860614,
+          "r2": -0.478118260155993
+        },
+        "ridge": {
+          "mae": 16.07637992014628,
+          "rmse": 20.298041267645438,
+          "r2": -0.4108550056223561
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 21.78176339520074,
+          "rmse": 25.61547673907856,
+          "r2": -0.10243426125482302
+        },
+        "ridge": {
+          "mae": 18.98341870743785,
+          "rmse": 22.252571106277642,
+          "r2": 0.16802895773398152
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\aqi_t24.joblib"
+    },
     "temperature_c_t24": {
-      "val_mae": 1.107683729303224,
-      "val_rmse": 1.5896935823227276,
-      "test_mae": 1.3386656821370635,
-      "test_rmse": 1.8696903160411709,
-      "artifact": "artifacts\\models\\temperature_c_t24.joblib"
+      "model_family": "ridge",
+      "val_mae": 0.8659333508386389,
+      "val_rmse": 1.1174862718278114,
+      "val_r2": 0.9115686511640733,
+      "test_mae": 1.1549615268175806,
+      "test_rmse": 1.4403100183924913,
+      "test_r2": 0.8558881222069927,
+      "naive_val": {
+        "mae": 0.7663987138263665,
+        "rmse": 1.0769508582685663,
+        "r2": 0.9178677671824423
+      },
+      "naive_test": {
+        "mae": 1.0009661835748793,
+        "rmse": 1.3767800657463025,
+        "r2": 0.868320868765218
+      },
+      "champion_family": "ridge",
+      "champion_val_rmse": 1.1174862718278114,
+      "promoted": true,
+      "feature_importance": [
+        {
+          "feature": "temperature_c_lag_24h",
+          "importance": 2.0329539687013676
+        },
+        {
+          "feature": "aqi_lag_24h",
+          "importance": 0.5321067819810035
+        },
+        {
+          "feature": "aqi_diff_24h",
+          "importance": 0.42882354565314884
+        },
+        {
+          "feature": "pm2_5_lag_24h",
+          "importance": 0.3567995531165607
+        },
+        {
+          "feature": "local_hour_sin",
+          "importance": 0.29083289029249465
+        },
+        {
+          "feature": "rain_mm_diff_24h",
+          "importance": 0.2893202080242862
+        },
+        {
+          "feature": "local_hour_cos",
+          "importance": 0.25981476827377664
+        },
+        {
+          "feature": "rain_mm_lag_24h",
+          "importance": 0.19643363945257822
+        },
+        {
+          "feature": "pm2_5_roll_mean_24h",
+          "importance": 0.14697950084467126
+        },
+        {
+          "feature": "temperature_c_roll_mean_24h",
+          "importance": 0.14302120483202155
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 1.2148007487775963,
+          "rmse": 1.6142548514779929,
+          "r2": 0.8154703930188758
+        },
+        "ridge": {
+          "mae": 0.8659333508386389,
+          "rmse": 1.1174862718278114,
+          "r2": 0.9115686511640733
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 1.8397099342756,
+          "rmse": 2.582047763397245,
+          "r2": 0.5368556637693899
+        },
+        "ridge": {
+          "mae": 1.1549615268175806,
+          "rmse": 1.4403100183924913,
+          "r2": 0.8558881222069927
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\temperature_c_t24.joblib"
     },
     "humidity_pct_t24": {
-      "val_mae": 7.130523944999071,
-      "val_rmse": 10.021839645669587,
-      "test_mae": 7.219754300792654,
-      "test_rmse": 9.80469443577096,
-      "artifact": "artifacts\\models\\humidity_pct_t24.joblib"
+      "model_family": "ridge",
+      "val_mae": 6.494970821252567,
+      "val_rmse": 8.234117347852093,
+      "val_r2": 0.6219655543361232,
+      "test_mae": 7.4075939845073675,
+      "test_rmse": 10.295757350079766,
+      "test_r2": 0.38781983520138863,
+      "naive_val": {
+        "mae": 7.29903536977492,
+        "rmse": 9.478695013765721,
+        "r2": 0.4990500139498464
+      },
+      "naive_test": {
+        "mae": 8.154589371980677,
+        "rmse": 11.173352241921902,
+        "r2": 0.2790093426050446
+      },
+      "champion_family": "ridge",
+      "champion_val_rmse": 8.234117347852093,
+      "promoted": true,
+      "feature_importance": [
+        {
+          "feature": "rain_mm_diff_24h",
+          "importance": 2.389485409447234
+        },
+        {
+          "feature": "temperature_c_roll_mean_6h",
+          "importance": 1.6992003063290284
+        },
+        {
+          "feature": "humidity_pct_lag_24h",
+          "importance": 1.1597228689715078
+        },
+        {
+          "feature": "local_hour_sin",
+          "importance": 1.0614986090615606
+        },
+        {
+          "feature": "rain_mm_lag_24h",
+          "importance": 0.9545046758190369
+        },
+        {
+          "feature": "humidity_pct_diff_24h",
+          "importance": 0.8220116797544866
+        },
+        {
+          "feature": "local_hour_cos",
+          "importance": 0.7348543385443639
+        },
+        {
+          "feature": "pm2_5_diff_24h",
+          "importance": 0.6452379595184
+        },
+        {
+          "feature": "aqi_lag_24h",
+          "importance": 0.5701289796716716
+        },
+        {
+          "feature": "rain_mm_roll_mean_24h",
+          "importance": 0.567864075791503
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 7.374168072205474,
+          "rmse": 9.361322991847025,
+          "r2": 0.5113794487724975
+        },
+        "ridge": {
+          "mae": 6.494970821252567,
+          "rmse": 8.234117347852093,
+          "r2": 0.6219655543361232
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 8.334017631132031,
+          "rmse": 11.528757962108024,
+          "r2": 0.23241284250100946
+        },
+        "ridge": {
+          "mae": 7.4075939845073675,
+          "rmse": 10.295757350079766,
+          "r2": 0.38781983520138863
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\humidity_pct_t24.joblib"
     },
     "wind_speed_ms_t24": {
-      "val_mae": 0.740928580506442,
-      "val_rmse": 0.9376400450827463,
-      "test_mae": 0.7555744846890035,
-      "test_rmse": 0.9359874973024614,
-      "artifact": "artifacts\\models\\wind_speed_ms_t24.joblib"
+      "model_family": "hist_gradient_boosting",
+      "val_mae": 0.6378826344993531,
+      "val_rmse": 0.8576045557087097,
+      "val_r2": -0.043524392193655226,
+      "test_mae": 0.8545058276128759,
+      "test_rmse": 1.0251382142494907,
+      "test_r2": -0.6081854787771273,
+      "naive_val": {
+        "mae": 0.8348963915684171,
+        "rmse": 1.0924369695375422,
+        "r2": -0.6932505445920656
+      },
+      "naive_test": {
+        "mae": 0.6747181964573269,
+        "rmse": 0.9071307650641918,
+        "r2": -0.2592474568704801
+      },
+      "champion_family": "hist_gradient_boosting",
+      "champion_val_rmse": 0.8576045557087097,
+      "promoted": true,
+      "feature_importance": [
+        {
+          "feature": "wind_speed_ms",
+          "importance": 0.022993468966634605
+        },
+        {
+          "feature": "wind_speed_ms_roll_mean_24h",
+          "importance": 0.007667725931814269
+        },
+        {
+          "feature": "temperature_c_roll_mean_6h",
+          "importance": 0.006915152323171784
+        },
+        {
+          "feature": "uv_index_roll_mean_24h",
+          "importance": 0.005597788771124712
+        },
+        {
+          "feature": "pm2_5_lag_1h",
+          "importance": 0.005065705045028346
+        },
+        {
+          "feature": "humidity_pct_roll_mean_6h",
+          "importance": 0.004927279082575693
+        },
+        {
+          "feature": "pm2_5_lag_24h",
+          "importance": 0.004697457245740111
+        },
+        {
+          "feature": "aqi_diff_24h",
+          "importance": 0.003379706040920231
+        },
+        {
+          "feature": "wind_speed_ms_diff_24h",
+          "importance": 0.003114900961728876
+        },
+        {
+          "feature": "local_dow_cos",
+          "importance": 0.0022194759101827146
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 0.6378826344993531,
+          "rmse": 0.8576045557087097,
+          "r2": -0.043524392193655226
+        },
+        "ridge": {
+          "mae": 0.656557553696049,
+          "rmse": 0.8884092647473952,
+          "r2": -0.11983646223776079
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 0.8545058276128759,
+          "rmse": 1.0251382142494907,
+          "r2": -0.6081854787771273
+        },
+        "ridge": {
+          "mae": 0.6813772059783468,
+          "rmse": 0.8538415775972847,
+          "r2": -0.11564465170689564
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\wind_speed_ms_t24.joblib"
     },
     "rain_mm_t24": {
-      "val_mae": 0.16748033984363006,
-      "val_rmse": 0.5704788956813303,
-      "test_mae": 0.22837153395780627,
-      "test_rmse": 0.5555087761658041,
-      "artifact": "artifacts\\models\\rain_mm_t24.joblib"
+      "model_family": "ridge",
+      "val_mae": 0.20470922517742932,
+      "val_rmse": 0.6516748147148219,
+      "val_r2": -0.03630305594982497,
+      "test_mae": 0.27760153165351814,
+      "test_rmse": 0.43620964239549775,
+      "test_r2": -0.43062491099842926,
+      "naive_val": {
+        "mae": 0.18360128617363344,
+        "rmse": 0.9136337822688553,
+        "r2": -1.0368976338191875
+      },
+      "naive_test": {
+        "mae": 0.08856682769726248,
+        "rmse": 0.5187933479162874,
+        "r2": -1.0235971441828906
+      },
+      "champion_family": "existing",
+      "champion_val_rmse": 0.5704788956813303,
+      "promoted": false,
+      "feature_importance": [
+        {
+          "feature": "temperature_c_roll_mean_6h",
+          "importance": 0.10858717001908653
+        },
+        {
+          "feature": "local_hour_sin",
+          "importance": 0.04320590601181151
+        },
+        {
+          "feature": "pm2_5_roll_mean_24h",
+          "importance": 0.03030273036780688
+        },
+        {
+          "feature": "pm2_5",
+          "importance": 0.025271808885002207
+        },
+        {
+          "feature": "pm2_5_lag_24h",
+          "importance": 0.02506947481434396
+        },
+        {
+          "feature": "humidity_pct_roll_mean_6h",
+          "importance": 0.023380894120222557
+        },
+        {
+          "feature": "pm2_5_diff_24h",
+          "importance": 0.01494645024816991
+        },
+        {
+          "feature": "wind_speed_ms_lag_24h",
+          "importance": 0.014641732063924865
+        },
+        {
+          "feature": "pm2_5_lag_1h",
+          "importance": 0.010570580776583313
+        },
+        {
+          "feature": "wind_speed_ms",
+          "importance": 0.00966411015879387
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 0.194694672422464,
+          "rmse": 0.6552113335130195,
+          "r2": -0.047581225787809656
+        },
+        "ridge": {
+          "mae": 0.20470922517742932,
+          "rmse": 0.6516748147148219,
+          "r2": -0.03630305594982497
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 0.4292418446026111,
+          "rmse": 0.6226673628288177,
+          "r2": -1.9150597816642856
+        },
+        "ridge": {
+          "mae": 0.27760153165351814,
+          "rmse": 0.43620964239549775,
+          "r2": -0.43062491099842926
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\rain_mm_t24.joblib"
     },
     "pm2_5_t24": {
-      "val_mae": 9.036900672535344,
-      "val_rmse": 12.187556068764744,
-      "test_mae": 9.28774475497084,
-      "test_rmse": 12.580434927733474,
-      "artifact": "artifacts\\models\\pm2_5_t24.joblib"
+      "model_family": "hist_gradient_boosting",
+      "val_mae": 10.13726099452442,
+      "val_rmse": 13.789367094944577,
+      "val_r2": 0.5100528280149388,
+      "test_mae": 15.768003200517562,
+      "test_rmse": 21.833014387085182,
+      "test_r2": 0.47668492119208483,
+      "naive_val": {
+        "mae": 10.1008038585209,
+        "rmse": 14.300293995583749,
+        "r2": 0.47307291740448276
+      },
+      "naive_test": {
+        "mae": 15.73623188405797,
+        "rmse": 21.68151850693363,
+        "r2": 0.48392212820462366
+      },
+      "champion_family": "existing",
+      "champion_val_rmse": 12.187556068764744,
+      "promoted": false,
+      "feature_importance": [
+        {
+          "feature": "pm2_5",
+          "importance": 6.1020814817818945
+        },
+        {
+          "feature": "local_hour_cos",
+          "importance": 0.27919421909565695
+        },
+        {
+          "feature": "local_hour_sin",
+          "importance": 0.2790111030764244
+        },
+        {
+          "feature": "uv_index_lag_1h",
+          "importance": 0.1434249360958404
+        },
+        {
+          "feature": "pm2_5_diff_1h",
+          "importance": 0.13415878122068925
+        },
+        {
+          "feature": "wind_dir_sin",
+          "importance": 0.09751845419067291
+        },
+        {
+          "feature": "aqi_diff_24h",
+          "importance": 0.07810509992655253
+        },
+        {
+          "feature": "pm2_5_lag_24h",
+          "importance": 0.07494008834314769
+        },
+        {
+          "feature": "uv_index_roll_mean_24h",
+          "importance": 0.06715928025105278
+        },
+        {
+          "feature": "pm2_5_lag_1h",
+          "importance": 0.0626123383283949
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 10.13726099452442,
+          "rmse": 13.789367094944577,
+          "r2": 0.5100528280149388
+        },
+        "ridge": {
+          "mae": 11.558176834271558,
+          "rmse": 15.228260188051067,
+          "r2": 0.40246800381707803
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 15.768003200517562,
+          "rmse": 21.833014387085182,
+          "r2": 0.47668492119208483
+        },
+        "ridge": {
+          "mae": 17.354277986485954,
+          "rmse": 22.582349293999574,
+          "r2": 0.4401468991456601
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\pm2_5_t24.joblib"
     },
     "uv_index_t24": {
-      "val_mae": 0.17743816218109892,
-      "val_rmse": 0.4918603046720622,
-      "test_mae": 0.25978379360960646,
-      "test_rmse": 0.6105988539794739,
-      "artifact": "artifacts\\models\\uv_index_t24.joblib"
+      "model_family": "ridge",
+      "val_mae": 0.23015405082509113,
+      "val_rmse": 0.3353473996316991,
+      "val_r2": 0.9375168700680002,
+      "test_mae": 0.35045385084233793,
+      "test_rmse": 0.44704157935396455,
+      "test_r2": 0.7427201477350363,
+      "naive_val": {
+        "mae": 0.07982315112540193,
+        "rmse": 0.2442012374517999,
+        "r2": 0.9668664010805545
+      },
+      "naive_test": {
+        "mae": 0.11006441223832529,
+        "rmse": 0.3242543781837596,
+        "r2": 0.8646427140545195
+      },
+      "champion_family": "ridge",
+      "champion_val_rmse": 0.3353473996316991,
+      "promoted": true,
+      "feature_importance": [
+        {
+          "feature": "temperature_c_lag_24h",
+          "importance": 0.9271028568051521
+        },
+        {
+          "feature": "wind_speed_ms_diff_24h",
+          "importance": 0.6550638973442421
+        },
+        {
+          "feature": "uv_index",
+          "importance": 0.5358390812529809
+        },
+        {
+          "feature": "uv_index_lag_1h",
+          "importance": 0.4825821076498389
+        },
+        {
+          "feature": "wind_speed_ms_lag_24h",
+          "importance": 0.4403467836863982
+        },
+        {
+          "feature": "rain_mm_diff_24h",
+          "importance": 0.2730819691319366
+        },
+        {
+          "feature": "temperature_c",
+          "importance": 0.2628796497335997
+        },
+        {
+          "feature": "wind_speed_ms",
+          "importance": 0.2507782542071754
+        },
+        {
+          "feature": "aqi_diff_24h",
+          "importance": 0.2328167888888366
+        },
+        {
+          "feature": "temperature_c_lag_1h",
+          "importance": 0.20357478316194655
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 0.15579437198429427,
+          "rmse": 0.3638063587400796,
+          "r2": 0.9264617211173094
+        },
+        "ridge": {
+          "mae": 0.23015405082509113,
+          "rmse": 0.3353473996316991,
+          "r2": 0.9375168700680002
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 0.11783463845438584,
+          "rmse": 0.28935260110832467,
+          "r2": 0.8922134126895215
+        },
+        "ridge": {
+          "mae": 0.35045385084233793,
+          "rmse": 0.44704157935396455,
+          "r2": 0.7427201477350363
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\uv_index_t24.joblib"
+    },
+    "wind_dir_sin_t24": {
+      "model_family": "hist_gradient_boosting",
+      "val_mae": 0.4938031108315738,
+      "val_rmse": 0.5894900321486409,
+      "val_r2": -0.005711966948556801,
+      "test_mae": 0.5408053721854518,
+      "test_rmse": 0.6547538311385954,
+      "test_r2": -0.10328662689897383,
+      "naive_val": {
+        "mae": 0.5292981048892136,
+        "rmse": 0.7572840670828455,
+        "r2": -0.6597333673967825
+      },
+      "naive_test": {
+        "mae": 0.5305697610741136,
+        "rmse": 0.7948879728623744,
+        "r2": -0.6260882412112996
+      },
+      "champion_family": "hist_gradient_boosting",
+      "champion_val_rmse": 0.5894900321486409,
+      "promoted": true,
+      "feature_importance": [
+        {
+          "feature": "humidity_pct_roll_mean_24h",
+          "importance": 0.013383136563971424
+        },
+        {
+          "feature": "humidity_pct_lag_24h",
+          "importance": 0.012732973314757165
+        },
+        {
+          "feature": "pm2_5_lag_24h",
+          "importance": 0.0076044892069205465
+        },
+        {
+          "feature": "wind_dir_deg",
+          "importance": 0.007294949074910832
+        },
+        {
+          "feature": "local_dow_sin",
+          "importance": 0.0069648252609877765
+        },
+        {
+          "feature": "pm2_5_diff_24h",
+          "importance": 0.004471724928869825
+        },
+        {
+          "feature": "pm2_5_roll_mean_6h",
+          "importance": 0.004437794986343557
+        },
+        {
+          "feature": "wind_speed_ms",
+          "importance": 0.004352216548207721
+        },
+        {
+          "feature": "uv_index_roll_mean_6h",
+          "importance": 0.004325565483178788
+        },
+        {
+          "feature": "pm2_5_roll_mean_24h",
+          "importance": 0.004178674832208795
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 0.4938031108315738,
+          "rmse": 0.5894900321486409,
+          "r2": -0.005711966948556801
+        },
+        "ridge": {
+          "mae": 0.45079436827793684,
+          "rmse": 0.6125505392529403,
+          "r2": -0.08593677110681197
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 0.5408053721854518,
+          "rmse": 0.6547538311385954,
+          "r2": -0.10328662689897383
+        },
+        "ridge": {
+          "mae": 0.47712547000163985,
+          "rmse": 0.6809125944859632,
+          "r2": -0.1932048002398834
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\wind_dir_sin_t24.joblib"
+    },
+    "wind_dir_cos_t24": {
+      "model_family": "hist_gradient_boosting",
+      "val_mae": 0.2924472739347412,
+      "val_rmse": 0.3952077449046657,
+      "val_r2": 0.4140646876028746,
+      "test_mae": 0.2714945715345964,
+      "test_rmse": 0.38338389681036006,
+      "test_r2": 0.38559113645425236,
+      "naive_val": {
+        "mae": 0.3413381150088287,
+        "rmse": 0.5123392662348526,
+        "r2": 0.0152770438848564
+      },
+      "naive_test": {
+        "mae": 0.2722532833382394,
+        "rmse": 0.39990354876112244,
+        "r2": 0.3315017822356965
+      },
+      "champion_family": "hist_gradient_boosting",
+      "champion_val_rmse": 0.3952077449046657,
+      "promoted": true,
+      "feature_importance": [
+        {
+          "feature": "uv_index_lag_1h",
+          "importance": 0.21444667839581832
+        },
+        {
+          "feature": "pm2_5_diff_1h",
+          "importance": 0.006038883404763791
+        },
+        {
+          "feature": "wind_speed_ms_diff_24h",
+          "importance": 0.004477721183661354
+        },
+        {
+          "feature": "temperature_c_diff_1h",
+          "importance": 0.003984864522988851
+        },
+        {
+          "feature": "humidity_pct_lag_24h",
+          "importance": 0.003342530386704623
+        },
+        {
+          "feature": "local_dow_sin",
+          "importance": 0.002951503338512037
+        },
+        {
+          "feature": "uv_index_roll_mean_6h",
+          "importance": 0.002603512843773026
+        },
+        {
+          "feature": "local_hour_cos",
+          "importance": 0.0018611353019793813
+        },
+        {
+          "feature": "humidity_pct_roll_mean_6h",
+          "importance": 0.0018051410447689764
+        },
+        {
+          "feature": "temperature_c_diff_24h",
+          "importance": 0.001321139733385453
+        }
+      ],
+      "candidate_validation": {
+        "hist_gradient_boosting": {
+          "mae": 0.2924472739347412,
+          "rmse": 0.3952077449046657,
+          "r2": 0.4140646876028746
+        },
+        "ridge": {
+          "mae": 0.3062026792052219,
+          "rmse": 0.4108709117812702,
+          "r2": 0.36669988021474753
+        }
+      },
+      "candidate_test": {
+        "hist_gradient_boosting": {
+          "mae": 0.2714945715345964,
+          "rmse": 0.38338389681036006,
+          "r2": 0.38559113645425236
+        },
+        "ridge": {
+          "mae": 0.32368851391575726,
+          "rmse": 0.42771366167804653,
+          "r2": 0.23529138603568678
+        }
+      },
+      "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\wind_dir_cos_t24.joblib"
     }
   },
   "rain_classifier": {
-    "test_brier": 0.10197024676528392,
-    "test_positive_rate": 0.1372754229897087,
+    "val_brier": 0.0532708141664913,
+    "val_mae": 0.13734713837010773,
+    "val_rmse": 0.23080471001799616,
+    "val_r2": -0.03089364085578361,
+    "test_brier": 0.04788062131854623,
+    "test_mae": 0.13151328701551282,
+    "test_rmse": 0.2188164100759955,
+    "test_r2": -0.041439971004257226,
+    "naive_val": {
+      "mae": 0.0932475884244373,
+      "rmse": 0.30536468103635905,
+      "r2": -0.8045218087234898
+    },
+    "naive_test": {
+      "mae": 0.08695652173913043,
+      "rmse": 0.29488391230979427,
+      "r2": -0.891370558375634
+    },
+    "champion_val_brier": 0.0532708141664913,
+    "promoted": true,
+    "test_positive_rate": 0.04830917874396135,
     "calibrated": true,
-    "artifact": "artifacts\\models\\rain_24h_binary.joblib",
-    "test_roc_auc": 0.7665637679826496,
-    "test_log_loss": 0.34417612744833814
+    "artifact": "C:\\Users\\PC\\Desktop\\AgentWeather\\artifacts\\models\\rain_24h_binary.joblib",
+    "test_roc_auc": 0.553355893965031,
+    "test_log_loss": 0.2070893822702738
   }
 }

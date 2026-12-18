@@ -1,8 +1,11 @@
 ﻿from __future__ import annotations
 
 import os
+import shutil
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import hopsworks
 import pandas as pd
@@ -53,10 +56,11 @@ class FeatureStoreClient:
         df: pd.DataFrame,
         name: str,
         version: int,
+        wait_for_job: bool = False,
     ) -> None:
         prepared = _prepare_df(df)
         try:
-            fg.insert(prepared, write_options={"wait_for_job": False})
+            fg.insert(prepared, write_options={"wait_for_job": wait_for_job})
             return
         except Exception as exc:
             msg = str(exc)
@@ -94,4 +98,145 @@ class FeatureStoreClient:
             time_travel_format="DELTA",
             description="Engineered hourly weather and air-quality features with wind sin/cos, lags, rates, and rolling averages.",
         )
-        self._insert_with_fallback(fg, df, name="weather_features", version=version)
+        self._insert_with_fallback(
+            fg,
+            df,
+            name="weather_features",
+            version=version,
+            wait_for_job=(version == 2),
+        )
+
+    def read_weather_features(self, version: int = 2) -> pd.DataFrame:
+        return self.read_feature_group("weather_features", version)
+
+    def read_feature_group(self, name: str, version: int = 1) -> pd.DataFrame:
+        fs = self.connect()
+        fg = fs.get_feature_group(name=name, version=version)
+        return fg.read() if fg is not None else pd.DataFrame()
+
+    def _upsert_log(
+        self,
+        name: str,
+        df: pd.DataFrame,
+        primary_key: list[str],
+        description: str,
+    ) -> None:
+        if df.empty:
+            return
+        fs = self.connect()
+        fg = fs.get_or_create_feature_group(
+            name=name,
+            version=1,
+            primary_key=primary_key,
+            event_time="event_time",
+            time_travel_format="DELTA",
+            description=description,
+        )
+        self._insert_with_fallback(fg, df, name=name, version=1)
+
+    def upsert_forecast_ledger(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "forecast_ledger",
+            df,
+            ["event_time", "metric"],
+            "One row per model forecast metric and forecast event.",
+        )
+
+    def upsert_agent_call_log(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "agent_call_log",
+            df,
+            ["event_time", "call_id"],
+            "Prompt, response, latency, and outcome for each LLM call.",
+        )
+
+    def upsert_agent_decision_log(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "agent_decision_log",
+            df,
+            ["event_time", "decision_id"],
+            "Actions and outcomes recorded for every agent decision.",
+        )
+
+    def upsert_drift_log(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "drift_log",
+            df,
+            ["event_time", "drift_id"],
+            "Data and model drift scores, thresholds, and actions.",
+        )
+
+    def upsert_weather_reports(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "weather_report_log",
+            df,
+            ["event_time", "target_time"],
+            "Generated news-style weather reports and their forecast target times.",
+        )
+
+    def upsert_alert_log(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "alert_log",
+            df,
+            ["event_time", "alert_id"],
+            "Hazard alerts generated from forecast thresholds.",
+        )
+
+    def upsert_alert_quality_feedback(self, df: pd.DataFrame) -> None:
+        self._upsert_log(
+            "alert_quality_feedback",
+            df,
+            ["event_time", "feedback_id"],
+            "Human review of alert usefulness and false-positive outcomes.",
+        )
+
+    def register_model(
+        self,
+        name: str,
+        model_path: str | Path,
+        metrics: dict[str, Any],
+        description: str,
+        tags: dict[str, str] | None = None,
+    ) -> Any:
+        project = self._project
+        if project is None:
+            self.connect()
+            project = self._project
+        if project is None:
+            raise RuntimeError("Hopsworks project is not connected.")
+
+        model_registry = project.get_model_registry()
+        with tempfile.TemporaryDirectory(prefix="agentweather-model-") as directory:
+            model_dir = Path(directory)
+            shutil.copy2(model_path, model_dir / "model.joblib")
+            model = model_registry.python.create_model(
+                name=name,
+                metrics=metrics,
+                description=description,
+                tags=tags or {},
+            )
+            model.save(str(model_dir))
+            return model
+
+    def download_latest_model(self, name: str, destination: str | Path) -> Path:
+        project = self._project
+        if project is None:
+            self.connect()
+            project = self._project
+        if project is None:
+            raise RuntimeError("Hopsworks project is not connected.")
+
+        model_registry = project.get_model_registry()
+        versions = model_registry.get_models(name)
+        if not versions:
+            raise FileNotFoundError(f"No registered model found for {name}.")
+        model = max(versions, key=lambda version: version.version)
+        downloaded_dir = Path(model.download())
+        downloaded_path = downloaded_dir / "model.joblib"
+        if not downloaded_path.is_file():
+            raise FileNotFoundError(f"Registered model artifact is missing: {downloaded_path}")
+
+        target = Path(destination)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(downloaded_path, target)
+        return target

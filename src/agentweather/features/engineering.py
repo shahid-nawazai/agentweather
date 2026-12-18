@@ -5,6 +5,7 @@ import pandas as pd
 
 
 METRIC_COLUMNS = [
+    "aqi",
     "temperature_c",
     "humidity_pct",
     "wind_speed_ms",
@@ -28,6 +29,8 @@ CITY_ALIASES = ("city", "city_name", "location")
 
 def _normalize_schema(df: pd.DataFrame, default_city: str = "Islamabad") -> pd.DataFrame:
     out = df.copy()
+    if "rain_mm" not in out.columns and "precip_mm" in out.columns:
+        out["rain_mm"] = out["precip_mm"]
 
     if "event_time" not in out.columns:
         for col in TIMESTAMP_ALIASES:

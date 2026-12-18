@@ -1,43 +1,44 @@
-﻿name: AgentWeather Scheduled Forecast
+name: AgentWeather Hourly Ingestion and Forecast
 
-on:
+"on":
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  forecast:
+  hourly:
     runs-on: ubuntu-latest
+    env:
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      AQICN_TOKEN: ${{ secrets.AQICN_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-20b' }}
+      AGENTWEATHER_ENABLE_LLM: "true"
+      HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_LOGS_ENABLED: "true"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
-      - name: Install dependencies
+      - name: Install project
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-          pip install hopsworks==5.2.5 joblib scikit-learn langgraph pyarrow pandas requests pyyaml python-dotenv
+          pip install -e ".[dashboard,models,test]"
 
-      - name: Run backfill for recent window
-        env:
-          HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
-          HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
-          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
-        run: |
-          python scripts/backfill.py --start-date 2026-11-01 --dry-run
+      - name: Ingest, engineer features, forecast, and monitor drift
+        run: python scripts/run_pipeline.py --mode hourly --enable-llm
 
-      - name: Run forecast graph if models exist
-        run: |
-          if [ -f artifacts/feature_columns.json ] && compgen -G "artifacts/models/*.joblib" >/dev/null; then
-            python scripts/run_forecast.py --features data/backfill_features.parquet --out artifacts/latest_forecast.json
-          else
-            echo "No trained .joblib model artifacts found; skipping forecast inference."
-          fi
+      - name: Update system report
+        if: always()
+        run: python scripts/generate_report.py
