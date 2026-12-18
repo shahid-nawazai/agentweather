@@ -110,7 +110,7 @@ class FeatureStoreClient:
             df,
             name="weather_features",
             version=version,
-            wait_for_job=(version == 2),
+            wait_for_job=(version == WEATHER_FEATURES_TRAINING_VERSION),
         )
 
     def read_weather_features(
