@@ -9,7 +9,12 @@ import pandas as pd
 import yaml
 from dotenv import load_dotenv
 
-from agentweather.features import FeatureStoreClient, HopsworksConfig, build_features
+from agentweather.features import (
+    FeatureStoreClient,
+    HopsworksConfig,
+    WEATHER_FEATURES_LIVE_VERSION,
+    build_features,
+)
 
 
 def load_settings() -> dict[str, Any]:
@@ -102,8 +107,8 @@ def main() -> int:
         client.upsert_raw_observations(raw_df, version=1)
         print(f"Upserted {len(raw_df)} rows to raw_observations v1")
 
-    client.upsert_weather_features(features_df, version=1)
-    print(f"Upserted {len(features_df)} rows to weather_features v1")
+    client.upsert_weather_features(features_df, version=WEATHER_FEATURES_LIVE_VERSION)
+    print(f"Upserted {len(features_df)} rows to weather_features v{WEATHER_FEATURES_LIVE_VERSION}")
     return 0
 
 

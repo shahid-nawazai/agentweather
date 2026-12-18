@@ -19,7 +19,7 @@ def main() -> int:
     parser.add_argument(
         "--from-feature-store",
         action="store_true",
-        help="Read supervised rows from the Hopsworks weather_features v2 group.",
+        help="Read supervised rows from the Hopsworks training weather_features group.",
     )
     parser.add_argument(
         "--register",
@@ -35,7 +35,7 @@ def main() -> int:
 
         client = FeatureStoreClient(HopsworksConfig.from_env())
     if args.from_feature_store:
-        df = client.read_weather_features(version=2)
+        df = client.read_weather_features()
     else:
         input_path = Path(args.input)
         if not input_path.exists():

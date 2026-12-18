@@ -12,7 +12,13 @@ from dotenv import load_dotenv
 
 from agentweather.config import EXTRA_COLS, LAT, LON, PRIMARY_COLS, ROOT, SETTINGS
 from agentweather.data.backfill import run_backfill
-from agentweather.features import FeatureStoreClient, HopsworksConfig, build_features
+from agentweather.features import (
+    FeatureStoreClient,
+    HopsworksConfig,
+    WEATHER_FEATURES_LIVE_VERSION,
+    WEATHER_FEATURES_TRAINING_VERSION,
+    build_features,
+)
 from agentweather.graph import run_forecast_graph
 from agentweather.models import TARGET_REGRESSION_COLS, train_and_evaluate
 
@@ -163,9 +169,9 @@ def _train(
 
     training_data = dataset
     if client is not None:
-        client.upsert_weather_features(dataset, version=2)
+        client.upsert_weather_features(dataset, version=WEATHER_FEATURES_TRAINING_VERSION)
         if not fast_drift:
-            training_data = client.read_weather_features(version=2)
+            training_data = client.read_weather_features(version=WEATHER_FEATURES_TRAINING_VERSION)
 
     print(f"Training on {len(training_data):,} supervised rows.")
     metrics = train_and_evaluate(
@@ -230,12 +236,12 @@ def run_hourly(client: FeatureStoreClient | None, offline: bool, enable_llm: boo
 
     if client is not None:
         client.upsert_raw_observations(raw, version=1)
-        client.upsert_weather_features(features, version=1)
+        client.upsert_weather_features(features, version=WEATHER_FEATURES_LIVE_VERSION)
         _restore_activity_logs(client)
         if not _download_models(client):
             print("Forecast skipped; train and register models before the next hourly run.")
             return
-        training_features = client.read_weather_features(version=2)
+        training_features = client.read_weather_features(version=WEATHER_FEATURES_TRAINING_VERSION)
         training_features.to_parquet(data_dir / "backfill_features.parquet", index=False)
 
     state = run_forecast_graph(

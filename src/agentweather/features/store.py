@@ -10,6 +10,9 @@ from typing import Any
 import hopsworks
 import pandas as pd
 
+WEATHER_FEATURES_TRAINING_VERSION = 3
+WEATHER_FEATURES_LIVE_VERSION = 4
+
 
 @dataclass
 class HopsworksConfig:
@@ -88,7 +91,11 @@ class FeatureStoreClient:
         )
         self._insert_with_fallback(fg, df, name="raw_observations", version=version)
 
-    def upsert_weather_features(self, df: pd.DataFrame, version: int = 1) -> None:
+    def upsert_weather_features(
+        self,
+        df: pd.DataFrame,
+        version: int = WEATHER_FEATURES_LIVE_VERSION,
+    ) -> None:
         fs = self.connect()
         fg = fs.get_or_create_feature_group(
             name="weather_features",
@@ -106,7 +113,10 @@ class FeatureStoreClient:
             wait_for_job=(version == 2),
         )
 
-    def read_weather_features(self, version: int = 2) -> pd.DataFrame:
+    def read_weather_features(
+        self,
+        version: int = WEATHER_FEATURES_TRAINING_VERSION,
+    ) -> pd.DataFrame:
         return self.read_feature_group("weather_features", version)
 
     def read_feature_group(self, name: str, version: int = 1) -> pd.DataFrame:

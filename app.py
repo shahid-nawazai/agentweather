@@ -91,6 +91,8 @@ remote_enabled = bool(os.getenv("HOPSWORKS_HOST") and os.getenv("HOPSWORKS_API_K
 remote_groups: dict[str, pd.DataFrame] = {}
 
 if remote_enabled:
+    from agentweather.features import WEATHER_FEATURES_LIVE_VERSION
+
     for group_name in (
         "forecast_ledger",
         "alert_log",
@@ -103,7 +105,7 @@ if remote_enabled:
         try:
             remote_groups[group_name] = _remote_group(
                 group_name,
-                2 if group_name == "weather_features" else 1,
+                WEATHER_FEATURES_LIVE_VERSION if group_name == "weather_features" else 1,
             )
         except Exception as error:
             remote_errors.append(f"{group_name}: {type(error).__name__}: {error}")

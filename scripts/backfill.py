@@ -9,7 +9,11 @@ import yaml
 from dotenv import load_dotenv
 
 from agentweather.data.backfill import run_backfill
-from agentweather.features import FeatureStoreClient, HopsworksConfig
+from agentweather.features import (
+    FeatureStoreClient,
+    HopsworksConfig,
+    WEATHER_FEATURES_TRAINING_VERSION,
+)
 
 
 def load_settings() -> dict[str, Any]:
@@ -67,8 +71,11 @@ def main() -> int:
         return 0
 
     client = FeatureStoreClient(HopsworksConfig.from_env())
-    client.upsert_weather_features(dataset, version=2)
-    print(f"Upserted {len(dataset)} rows to weather_features v2 (with t+24 targets)")
+    client.upsert_weather_features(dataset, version=WEATHER_FEATURES_TRAINING_VERSION)
+    print(
+        f"Upserted {len(dataset)} rows to weather_features "
+        f"v{WEATHER_FEATURES_TRAINING_VERSION} (with t+24 targets)"
+    )
     return 0
 
 
