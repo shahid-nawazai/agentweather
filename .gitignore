@@ -1,4 +1,4 @@
-# secrets
+﻿# secrets
 .env
 .env.*
 !.env.example
@@ -9,7 +9,7 @@ __pycache__/
 *.pyc
 
 # local data and tools
-data/
+/data/
 *.csv
 *.parquet
 .hopsworks/
