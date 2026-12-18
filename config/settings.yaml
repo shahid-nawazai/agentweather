@@ -2,3 +2,13 @@ city: islamabad
 latitude: 33.69
 longitude: 73.05
 timezone: Asia/Karachi
+
+aqicn:
+  # No live station exists near Islamabad (checked 2026-12-18); these are re-tried every run.
+  stations: ["@541963", "@541420", "@11739"]
+  max_age_hours: 3
+  max_distance_km: 40
+
+impute:
+  max_interpolate_hours: 3
+  max_seasonal_hours: 24
