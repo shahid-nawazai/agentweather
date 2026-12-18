@@ -194,8 +194,10 @@ def _train(
                         "test_mae": result["test_mae"],
                         "test_r2": result["test_r2"],
                     },
-                    description=f"24-hour-ahead {target}, selected by chronological validation RMSE.",
-                    tags={"target": target, "family": result["champion_family"]},
+                    description=(
+                        f"24-hour-ahead {target}, selected by chronological validation RMSE. "
+                        f"Model family: {result['champion_family']}."
+                    ),
                 )
         rain = metrics.get("rain_classifier", {})
         if rain.get("promoted"):
@@ -208,8 +210,10 @@ def _train(
                     "test_brier": rain["test_brier"],
                     "test_rmse": rain["test_rmse"],
                 },
-                description="24-hour rain probability model, selected by validation Brier score.",
-                tags={"target": "rain_24h_binary", "family": "hist_gradient_boosting"},
+                description=(
+                    "24-hour rain probability model, selected by validation Brier score. "
+                    "Model family: hist_gradient_boosting."
+                ),
             )
     return metrics
 

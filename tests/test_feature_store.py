@@ -60,7 +60,7 @@ class RecordingProject:
         return self.model_registry
 
 
-def test_model_registration_formats_tags_for_hopsworks(tmp_path):
+def test_model_registration_omits_unconfigured_custom_tags(tmp_path):
     client = FeatureStoreClient(HopsworksConfig(host="host", project="project", api_key="key"))
     project = RecordingProject()
     client._project = project
@@ -72,10 +72,6 @@ def test_model_registration_formats_tags_for_hopsworks(tmp_path):
         model_path=model_path,
         metrics={},
         description="AQI forecast",
-        tags={"target": "aqi_t24", "family": "ridge"},
     )
 
-    assert project.model_registry.python.options["tags"] == [
-        {"name": "target", "value": "aqi_t24"},
-        {"name": "family", "value": "ridge"},
-    ]
+    assert "tags" not in project.model_registry.python.options
