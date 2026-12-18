@@ -274,6 +274,11 @@ def main() -> int:
     parser.add_argument("--mode", choices=("hourly", "daily"), required=True)
     parser.add_argument("--start-date", default="2022-08-01")
     parser.add_argument("--end-date")
+    parser.add_argument(
+        "--fast",
+        action="store_true",
+        help="Train on the latest 180 days using Ridge and HistGradientBoosting.",
+    )
     parser.add_argument("--offline", action="store_true", help="Skip Hopsworks reads/writes and registry.")
     parser.add_argument("--enable-llm", action="store_true", default=None)
     args = parser.parse_args()
@@ -283,7 +288,13 @@ def main() -> int:
     if args.mode == "hourly":
         run_hourly(client, args.offline, args.enable_llm)
     else:
-        metrics = _train(client, args.start_date, args.end_date, args.offline)
+        metrics = _train(
+            client,
+            args.start_date,
+            args.end_date,
+            args.offline,
+            fast_drift=args.fast,
+        )
         print(json.dumps(metrics, indent=2))
     return 0
 

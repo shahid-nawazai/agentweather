@@ -219,11 +219,15 @@ class FeatureStoreClient:
         with tempfile.TemporaryDirectory(prefix="agentweather-model-") as directory:
             model_dir = Path(directory)
             shutil.copy2(model_path, model_dir / "model.joblib")
+            model_tags = [
+                {"name": tag_name, "value": tag_value}
+                for tag_name, tag_value in (tags or {}).items()
+            ]
             model = model_registry.python.create_model(
                 name=name,
                 metrics=metrics,
                 description=description,
-                tags=tags or {},
+                tags=model_tags,
             )
             model.save(str(model_dir))
             return model

@@ -24,6 +24,8 @@ For the first run, fetch historical data and build local training artifacts (int
 python scripts\run_pipeline.py --mode daily --offline
 ```
 
+Add `--fast` to train on the latest 180 days using Ridge and HistGradientBoosting instead of evaluating every model family.
+
 Then fetch current observations, forecast, and run the agents:
 
 ```powershell
@@ -56,6 +58,7 @@ GitHub Actions runs ingestion and forecasting hourly and backfill/training daily
 - `GROQ_API_KEY` (optional; deterministic fallbacks are used when absent)
 
 Run the daily workflow once before the hourly workflow if the Feature Store and Model Registry are empty.
+Manual daily workflow runs default to the faster 180-day bootstrap; disable the `fast` input for full-history model comparison.
 
 ## Dashboard deployment
 

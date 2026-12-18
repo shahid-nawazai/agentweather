@@ -9,6 +9,11 @@ name: AgentWeather Daily Training
         description: "Historical archive start date (YYYY-MM-DD)"
         required: true
         default: "2022-08-01"
+      fast:
+        description: "Use the latest 180 days and faster model candidates"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -39,7 +44,13 @@ jobs:
       - name: Backfill, evaluate, and register improved models
         env:
           START_DATE: ${{ github.event.inputs.start_date || '2022-08-01' }}
-        run: python scripts/run_pipeline.py --mode daily --start-date "$START_DATE"
+          FAST: ${{ github.event.inputs.fast || 'false' }}
+        run: |
+          if [ "$FAST" = "true" ]; then
+            python scripts/run_pipeline.py --mode daily --fast
+          else
+            python scripts/run_pipeline.py --mode daily --start-date "$START_DATE"
+          fi
 
       - name: Update system report
         if: always()
