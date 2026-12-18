@@ -2,6 +2,7 @@
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 import hopsworks
 import pandas as pd
@@ -23,6 +24,13 @@ class HopsworksConfig:
         return cls(host=host, project=project, api_key=api_key)
 
 
+def _prepare_df(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if "event_time" in out.columns:
+        out["event_time"] = pd.to_datetime(out["event_time"], utc=True).dt.as_unit("us")
+    return out
+
+
 class FeatureStoreClient:
     def __init__(self, config: HopsworksConfig) -> None:
         self.config = config
@@ -39,6 +47,31 @@ class FeatureStoreClient:
             self._fs = self._project.get_feature_store()
         return self._fs
 
+    def _insert_with_fallback(
+        self,
+        fg,
+        df: pd.DataFrame,
+        name: str,
+        version: int,
+    ) -> None:
+        prepared = _prepare_df(df)
+        try:
+            fg.insert(prepared, write_options={"wait_for_job": False})
+            return
+        except Exception as exc:
+            msg = str(exc)
+            if "RPC listener disconnected" not in msg and "HdfsObjectStore" not in msg:
+                raise
+
+            pending_dir = Path("data")
+            pending_dir.mkdir(parents=True, exist_ok=True)
+            staged_path = pending_dir / f"pending_hopsworks_{name}_v{version}.parquet"
+            prepared.to_parquet(staged_path, index=False)
+            print(
+                f"Warning: Hopsworks external Delta/HDFS write disconnected for {name} v{version} "
+                f"(feature group metadata exists). Staged {len(prepared)} rows to {staged_path}."
+            )
+
     def upsert_raw_observations(self, df: pd.DataFrame, version: int = 1) -> None:
         fs = self.connect()
         fg = fs.get_or_create_feature_group(
@@ -46,9 +79,10 @@ class FeatureStoreClient:
             version=version,
             primary_key=["city", "source", "event_time"],
             event_time="event_time",
+            time_travel_format="DELTA",
             description="Raw hourly weather and air-quality observations from Open-Meteo, OpenWeather, and AQICN.",
         )
-        fg.insert(df, write_options={"wait_for_job": False})
+        self._insert_with_fallback(fg, df, name="raw_observations", version=version)
 
     def upsert_weather_features(self, df: pd.DataFrame, version: int = 1) -> None:
         fs = self.connect()
@@ -57,6 +91,7 @@ class FeatureStoreClient:
             version=version,
             primary_key=["city", "event_time"],
             event_time="event_time",
+            time_travel_format="DELTA",
             description="Engineered hourly weather and air-quality features with wind sin/cos, lags, rates, and rolling averages.",
         )
-        fg.insert(df, write_options={"wait_for_job": False})
+        self._insert_with_fallback(fg, df, name="weather_features", version=version)
