@@ -1,0 +1,43 @@
+﻿name: AgentWeather Scheduled Forecast
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install joblib scikit-learn langgraph pyarrow pandas requests pyyaml python-dotenv
+
+      - name: Run backfill for recent window
+        env:
+          HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+          HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+        run: |
+          python scripts/backfill.py --start-date 2026-11-01 --dry-run
+
+      - name: Run forecast graph if artifacts exist
+        run: |
+          if [ -f artifacts/feature_columns.json ]; then
+            python scripts/run_forecast.py --features data/backfill_features.parquet --out artifacts/latest_forecast.json
+          else
+            echo "No committed model artifacts found; skipping forecast inference."
+          fi
