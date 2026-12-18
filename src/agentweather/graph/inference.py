@@ -10,6 +10,8 @@ import pandas as pd
 
 from agentweather.models.train import RAIN_TARGET_COL, TARGET_REGRESSION_COLS, _predict_rain_proba
 
+NON_NEGATIVE_TARGETS = {"rain_mm_t24", "uv_index_t24"}
+
 
 class ForecastBundle:
     def __init__(self, artifacts_dir: str | Path = "artifacts") -> None:
@@ -54,6 +56,8 @@ class ForecastBundle:
             cols = bundle.get("feature_cols", self.feature_cols)
             X_sub = X_latest.reindex(columns=cols)
             val = float(bundle["pipeline"].predict(X_sub)[0])
+            if target in NON_NEGATIVE_TARGETS:
+                val = max(0.0, val)
             predictions[target] = val
 
         rain_prob: float | None = None
@@ -66,7 +70,7 @@ class ForecastBundle:
                 bool(self.rain_model.get("use_calibrator", False)),
                 X_sub,
             )
-            rain_prob = float(probs[0])
+            rain_prob = float(np.clip(probs[0], 0.0, 1.0))
 
         return {
             "city": str(latest_row["city"].iloc[0]) if "city" in latest_row.columns else "Islamabad",

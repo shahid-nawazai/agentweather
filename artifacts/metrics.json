@@ -1,0 +1,65 @@
+{
+  "gap_hours": 24,
+  "feature_count": 55,
+  "splits": {
+    "train_rows": 26863,
+    "val_rows": 5734,
+    "test_rows": 5733,
+    "train_end": "2025-08-24 06:00:00+00:00",
+    "val_start": "2025-08-25 06:00:00+00:00",
+    "val_end": "2026-04-21 03:00:00+00:00",
+    "test_start": "2026-04-22 03:00:00+00:00"
+  },
+  "regression": {
+    "temperature_c_t24": {
+      "val_mae": 1.107683729303224,
+      "val_rmse": 1.5896935823227276,
+      "test_mae": 1.3386656821370635,
+      "test_rmse": 1.8696903160411709,
+      "artifact": "artifacts\\models\\temperature_c_t24.joblib"
+    },
+    "humidity_pct_t24": {
+      "val_mae": 7.130523944999071,
+      "val_rmse": 10.021839645669587,
+      "test_mae": 7.219754300792654,
+      "test_rmse": 9.80469443577096,
+      "artifact": "artifacts\\models\\humidity_pct_t24.joblib"
+    },
+    "wind_speed_ms_t24": {
+      "val_mae": 0.740928580506442,
+      "val_rmse": 0.9376400450827463,
+      "test_mae": 0.7555744846890035,
+      "test_rmse": 0.9359874973024614,
+      "artifact": "artifacts\\models\\wind_speed_ms_t24.joblib"
+    },
+    "rain_mm_t24": {
+      "val_mae": 0.16748033984363006,
+      "val_rmse": 0.5704788956813303,
+      "test_mae": 0.22837153395780627,
+      "test_rmse": 0.5555087761658041,
+      "artifact": "artifacts\\models\\rain_mm_t24.joblib"
+    },
+    "pm2_5_t24": {
+      "val_mae": 9.036900672535344,
+      "val_rmse": 12.187556068764744,
+      "test_mae": 9.28774475497084,
+      "test_rmse": 12.580434927733474,
+      "artifact": "artifacts\\models\\pm2_5_t24.joblib"
+    },
+    "uv_index_t24": {
+      "val_mae": 0.17743816218109892,
+      "val_rmse": 0.4918603046720622,
+      "test_mae": 0.25978379360960646,
+      "test_rmse": 0.6105988539794739,
+      "artifact": "artifacts\\models\\uv_index_t24.joblib"
+    }
+  },
+  "rain_classifier": {
+    "test_brier": 0.10197024676528392,
+    "test_positive_rate": 0.1372754229897087,
+    "calibrated": true,
+    "artifact": "artifacts\\models\\rain_24h_binary.joblib",
+    "test_roc_auc": 0.7665637679826496,
+    "test_log_loss": 0.34417612744833814
+  }
+}
