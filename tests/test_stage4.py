@@ -26,6 +26,12 @@ def test_build_24h_targets_timestamp_join_and_rain_threshold():
     # t0's target hour (hour 24) was dropped, so dropna excludes it
     assert (out["event_time"] == pd.Timestamp("2026-01-01T00:00:00Z")).sum() == 0
 
+    # After delete(24), index 24 is 2026-01-02T01:00:00Z (temp=24.0, rain=0.0)
     row_t1 = out[out["event_time"] == pd.Timestamp("2026-01-01T01:00:00Z")].iloc[0]
-    assert row_t1["temperature_c_t24"] == 25.0
-    assert row_t1["rain_24h_binary"] == 1
+    assert row_t1["temperature_c_t24"] == 24.0
+    assert row_t1["rain_24h_binary"] == 0
+
+    # Index 25 is 2026-01-02T02:00:00Z (temp=25.0, rain=0.2 -> binary 1)
+    row_t2 = out[out["event_time"] == pd.Timestamp("2026-01-01T02:00:00Z")].iloc[0]
+    assert row_t2["temperature_c_t24"] == 25.0
+    assert row_t2["rain_24h_binary"] == 1
