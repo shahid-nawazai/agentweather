@@ -23,8 +23,8 @@ def test_build_24h_targets_timestamp_join_and_rain_threshold():
 
     out = build_24h_targets(df, rain_threshold_mm=0.1, forecast_holdback_hours=24)
 
-    row_t0 = out[out["event_time"] == pd.Timestamp("2026-01-01T00:00:00Z")].iloc[0]
-    assert pd.isna(row_t0["temperature_c_t24"])
+    # t0's target hour (hour 24) was dropped, so dropna excludes it
+    assert (out["event_time"] == pd.Timestamp("2026-01-01T00:00:00Z")).sum() == 0
 
     row_t1 = out[out["event_time"] == pd.Timestamp("2026-01-01T01:00:00Z")].iloc[0]
     assert row_t1["temperature_c_t24"] == 25.0
