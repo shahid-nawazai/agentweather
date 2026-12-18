@@ -34,10 +34,10 @@ jobs:
         run: |
           python scripts/backfill.py --start-date 2026-11-01 --dry-run
 
-      - name: Run forecast graph if artifacts exist
+      - name: Run forecast graph if models exist
         run: |
-          if [ -f artifacts/feature_columns.json ]; then
+          if [ -f artifacts/feature_columns.json ] && compgen -G "artifacts/models/*.joblib" >/dev/null; then
             python scripts/run_forecast.py --features data/backfill_features.parquet --out artifacts/latest_forecast.json
           else
-            echo "No committed model artifacts found; skipping forecast inference."
+            echo "No trained .joblib model artifacts found; skipping forecast inference."
           fi
