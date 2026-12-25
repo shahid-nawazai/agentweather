@@ -62,7 +62,7 @@ Manual daily workflow runs default to the faster 180-day bootstrap; disable the 
 
 ## Dashboard deployment
 
-Deploy `app.py` from this repository using Streamlit Community Cloud. Configure `requirements-dashboard.txt` as the dependency file and set the three Hopsworks values above as Streamlit app secrets so the dashboard can read forecast and activity feature groups. Add the resulting public app URL here after deployment.
+Deploy `app.py` from this repository using Streamlit Community Cloud. Configure `requirements-dashboard.txt` as the dependency file and set the three Hopsworks values above as Streamlit app secrets so the dashboard can read forecast and activity feature groups.https://agentweather-nqeuizpv4ocmghbdffoc69.streamlit.app/.
 
 Generate the current system report after running ingestion/training:
 
